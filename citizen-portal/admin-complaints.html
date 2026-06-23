@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicConnect - Manage Complaints</title>
+  <style>
+    :root {
+      --primary-color: #02529c;
+      --primary-hover: #013a70;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-muted: #666666;
+      --border-color: #dddddd;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 240px;
+      background-color: #1e293b;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-bottom: 1px solid #334155;
+      background-color: #0f172a;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-links li a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 10px 20px;
+      display: block;
+      font-weight: 500;
+    }
+
+    .nav-links li a:hover,
+    .nav-links li.active a {
+      background-color: #334155;
+      color: white;
+    }
+
+    /* Main Console */
+    .main-content {
+      flex-grow: 1;
+      padding: 30px 40px;
+      overflow-y: auto;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 35px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 15px;
+    }
+
+    .header-bar h1 {
+      color: var(--primary-color);
+      font-size: 1.7rem;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .btn-action {
+      background-color: white;
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      text-decoration: none;
+      color: var(--text-color);
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .btn-action:hover {
+      background-color: #eeeeee;
+    }
+
+    /* Layout Split */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 24px;
+      height: fit-content;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    /* Table styles */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .ledger-table th, .ledger-table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .ledger-table th {
+      background-color: #f8f9fa;
+      font-weight: bold;
+    }
+
+    .ledger-table tr {
+      cursor: pointer;
+    }
+
+    .ledger-table tr:hover td {
+      background-color: #f1f5f9;
+    }
+
+    .ledger-table tr.active td {
+      background-color: #e2e8f0;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      border-radius: 10px;
+      color: white;
+    }
+
+    .badge-status.pending { background-color: var(--warning-color); color: #333; }
+    .badge-status.review { background-color: var(--primary-color); }
+    .badge-status.progress { background-color: #17a2b8; }
+    .badge-status.resolved { background-color: var(--success-color); }
+
+    /* Action box */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-apply {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-apply:hover {
+      background-color: var(--primary-hover);
+    }
+
+    @media (max-width: 768px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">CivicConnect Admin</div>
+    <ul class="nav-links">
+      <li><a href="admin-dashboard.html">Dashboard</a></li>
+      <li class="active"><a href="admin-complaints.html">Complaints Mgmt</a></li>
+      <li><a href="admin-users.html">User Directory</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Panel -->
+  <main class="main-content">
+    
+    <!-- Top Header -->
+    <header class="header-bar">
+      <h1>Complaints Management</h1>
+      <div class="admin-actions">
+        <a href="index.html" class="btn-action">Return to Portal</a>
+        <span id="adminName">Admin Console</span>
+        <button class="btn-action" style="background-color:#dc3545; color:white; border:none;" onclick="handleLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Split content -->
+    <div class="split-layout">
+      
+      <!-- Left Box: Complaints ledger list -->
+      <div class="card">
+        <h2>Tickets Ledger Directory</h2>
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Reporter</th>
+              <th>Category</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right Box: Ticket Dispatch action updater -->
+      <div class="card" id="actionPanel">
+        <h2>Review Ticket</h2>
+        <div style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+          <p>Select a ticket row from the list ledger directory on the left to perform updates or record dispatcher notes.</p>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    let complaintsList = [];
+    let activeTicketId = null;
+
+    function checkAuth() {
+      const current = JSON.parse(localStorage.getItem('currentUser'));
+      
+      if (!current || current.role !== 'admin') {
+        alert('Access Denied.');
+        window.location.href = 'login.html';
+        return;
+      }
+      document.getElementById('adminName').textContent = current.name;
+
+      // Handle direct redirect from recent table link parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryId = urlParams.get('id');
+      if (queryId) {
+        activeTicketId = queryId;
+      }
+
+      loadLedger();
+    }
+
+    function handleLogout() {
+      if (confirm('Log out of administrative session?')) {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'login.html';
+      }
+    }
+
+    // Load table list
+    function loadLedger() {
+      complaintsList = JSON.parse(localStorage.getItem('complaints') || '[]');
+      const tbody = document.getElementById('ledgerTableBody');
+      tbody.innerHTML = '';
+
+      if (complaintsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No reports logged.</td></tr>`;
+        return;
+      }
+
+      complaintsList.forEach(ticket => {
+        const row = document.createElement('tr');
+        if (activeTicketId === ticket.id) {
+          row.className = 'active';
+        }
+        row.onclick = () => selectTicket(ticket.id);
+
+        let statusClass = 'pending';
+        if (ticket.status === 'Under Review') statusClass = 'review';
+        if (ticket.status === 'In Progress') statusClass = 'progress';
+        if (ticket.status === 'Resolved') statusClass = 'resolved';
+
+        row.innerHTML = `
+          <td><strong>${ticket.id}</strong></td>
+          <td>${ticket.citizenName}</td>
+          <td>${ticket.category}</td>
+          <td><span class="badge-status ${statusClass}">${ticket.status}</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Reload action panel for selection
+      if (activeTicketId) {
+        renderActionBox(activeTicketId);
+      }
+    }
+
+    // Select row
+    function selectTicket(id) {
+      activeTicketId = id;
+      loadLedger();
+    }
+
+    // Render updating form details
+    function renderActionBox(id) {
+      const ticket = complaintsList.find(t => t.id === id);
+      const panel = document.getElementById('actionPanel');
+
+      if (!ticket) return;
+
+      panel.innerHTML = `
+        <h2>Review Ticket: ${ticket.id}</h2>
+        
+        <div style="font-size:0.85rem; margin-bottom:12px; line-height:1.4;">
+          <p><strong>Reporter:</strong> ${ticket.citizenName} (${ticket.citizenEmail})</p>
+          <p><strong>Date:</strong> ${ticket.date}</p>
+          <p><strong>Location:</strong> ${ticket.location}</p>
+          <p><strong>Priority:</strong> ${ticket.priority}</p>
+        </div>
+
+        <div style="background-color:#f8f9fa; border:1px dashed var(--border-color); padding:10px; margin-bottom:20px; border-radius:4px; font-size:0.9rem;">
+          <strong>Citizen Description:</strong>
+          <p style="margin-top:5px; color:#555;">${ticket.details}</p>
+        </div>
+
+        <form onsubmit="updateTicket(event)">
+          <div class="form-group">
+            <label for="updateStatus">Update Status</label>
+            <select class="form-control" id="updateStatus">
+              <option value="Pending" ${ticket.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Under Review" ${ticket.status === 'Under Review' ? 'selected' : ''}>Under Review</option>
+              <option value="In Progress" ${ticket.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Resolved" ${ticket.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="updateNotes">Admin Notes & Response</label>
+            <textarea class="form-control" id="updateNotes" rows="4" placeholder="Enter comments for the citizen to view...">${ticket.notes || ''}</textarea>
+          </div>
+
+          <button type="submit" class="btn-apply">Save Changes</button>
+        </form>
+      `;
+    }
+
+    // Save update notes
+    function updateTicket(e) {
+      e.preventDefault();
+
+      const newStatus = document.getElementById('updateStatus').value;
+      const newNotes = document.getElementById('updateNotes').value.trim();
+
+      const complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+      const index = complaints.findIndex(t => t.id === activeTicketId);
+
+      if (index !== -1) {
+        complaints[index].status = newStatus;
+        complaints[index].notes = newNotes;
+
+        localStorage.setItem('complaints', JSON.stringify(complaints));
+        alert('Ticket ' + activeTicketId + ' updated successfully!');
+        loadLedger();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', checkAuth);
+  </script>
+</body>
+</html>

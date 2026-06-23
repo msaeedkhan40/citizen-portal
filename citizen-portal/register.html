@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicConnect - Create Account</title>
+  <style>
+    :root {
+      --primary-color: #02529c;
+      --primary-hover: #013a70;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-muted: #666666;
+      --border-color: #dddddd;
+      --danger-color: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .register-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 30px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .register-box h2 {
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .error-msg {
+      background-color: #fce8e6;
+      border: 1px solid var(--danger-color);
+      color: var(--danger-color);
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .redirect-link {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .redirect-link a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back-btn {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="register-box">
+    <h2>Create Account</h2>
+    
+    <div class="error-msg" id="errorBanner"></div>
+
+    <form onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label for="nameInput">Full Name</label>
+        <input type="text" class="form-control" id="nameInput" required>
+      </div>
+
+      <div class="form-group">
+        <label for="emailInput">Email Address</label>
+        <input type="email" class="form-control" id="emailInput" required>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <input type="password" class="form-control" id="passwordInput" required minlength="4">
+      </div>
+
+      <div class="form-group">
+        <label for="confirmInput">Confirm Password</label>
+        <input type="password" class="form-control" id="confirmInput" required>
+      </div>
+
+      <button type="submit" class="btn-submit">Register</button>
+    </form>
+
+    <div class="redirect-link">
+      Already registered? <a href="login.html">Sign In here</a>
+    </div>
+
+    <a href="index.html" class="back-btn">&larr; Back to Home</a>
+  </div>
+
+  <script>
+    function handleRegister(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('nameInput').value.trim();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const confirm = document.getElementById('confirmInput').value;
+      const errorBanner = document.getElementById('errorBanner');
+
+      // Check Password Match
+      if (password !== confirm) {
+        errorBanner.textContent = 'Passwords do not match.';
+        errorBanner.style.display = 'block';
+        return;
+      }
+
+      // Check unique email
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        errorBanner.textContent = 'Email is already registered. Please log in.';
+        errorBanner.style.display = 'block';
+        return;
+      }
+
+      // Save User
+      const newUser = {
+        id: (users.length + 1).toString(),
+        name: name,
+        email: email,
+        password: password,
+        role: 'citizen',
+        status: 'Active'
+      };
+
+      users.push(newUser);
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert('Registration successful! Redirecting to login page...');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicConnect - Submit Complaint</title>
+  <style>
+    :root {
+      --primary-color: #02529c;
+      --primary-hover: #013a70;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-muted: #666666;
+      --border-color: #dddddd;
+      --warning-color: #fff3cd;
+      --warning-text: #856404;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 20px;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .form-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 30px;
+    }
+
+    .form-box h2 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--bg-color);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+    }
+
+    .guest-alert {
+      background-color: var(--warning-color);
+      color: var(--warning-text);
+      border: 1px solid #ffeeba;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .btn-submit {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <a href="index.html" style="font-size: 1.3rem;">CivicConnect Portal</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="submit-complaint.html">Submit Complaint</a></li>
+      <li><a href="complaint-status.html">Track Complaints</a></li>
+      <li><a href="admin-dashboard.html">Admin Portal</a></li>
+    </ul>
+    <div id="nav-auth"></div>
+  </header>
+
+  <!-- Container -->
+  <div class="container">
+    <div class="form-box">
+      <h2>File a Public Complaint</h2>
+
+      <!-- Guest Warning message -->
+      <div class="guest-alert" id="guestWarning" style="display: none;">
+        <strong>Notice:</strong> You are currently filing as a <strong>Guest</strong>. Guest complaints are filed anonymously and cannot be easily tracked from your account dashboard. Consider <a href="login.html" style="color: var(--primary-color); font-weight: bold;">logging in</a> before submitting.
+      </div>
+
+      <form onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label for="compTitle">Complaint Title</label>
+          <input type="text" class="form-control" id="compTitle" placeholder="e.g. Street lamp broken on 3rd St" required>
+        </div>
+
+        <div class="form-group">
+          <label for="compCategory">Department Category</label>
+          <select class="form-control" id="compCategory" required>
+            <option value="" disabled selected>Select category</option>
+            <option value="Road & Pavement">Road & Pavement</option>
+            <option value="Street Lighting">Street Lighting</option>
+            <option value="Sanitation & Waste">Sanitation & Waste</option>
+            <option value="Utilities & Water">Utilities & Water</option>
+            <option value="Public Parks">Public Parks</option>
+            <option value="Noise & Safety">Noise & Safety</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="compLocation">Incident Location Address</label>
+          <input type="text" class="form-control" id="compLocation" placeholder="e.g. 241 Main Street, in front of Central Park" required>
+        </div>
+
+        <div class="form-group">
+          <label for="compPriority">Urgency Priority</label>
+          <select class="form-control" id="compPriority" required>
+            <option value="Low">Low - General improvement</option>
+            <option value="Medium" selected>Medium - Needs attention</option>
+            <option value="High">High - Safety hazard / urgent</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="compDetails">Detailed Description</label>
+          <textarea class="form-control" id="compDetails" rows="5" placeholder="Provide size of issue, hazard details, landmarks..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Report</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let sessionUser = null;
+
+    // Read User session details
+    function checkSession() {
+      sessionUser = JSON.parse(localStorage.getItem('currentUser'));
+      const authDiv = document.getElementById('nav-auth');
+      const warning = document.getElementById('guestWarning');
+
+      if (sessionUser) {
+        authDiv.innerHTML = `<span style="color: white;">Filing as: <strong>${sessionUser.name}</strong></span>`;
+        warning.style.display = 'none';
+      } else {
+        authDiv.innerHTML = `<a href="login.html" style="color: white; font-weight: bold;">Login</a>`;
+        warning.style.display = 'block';
+      }
+    }
+
+    // Submit complaint
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('compTitle').value.trim();
+      const category = document.getElementById('compCategory').value;
+      const location = document.getElementById('compLocation').value.trim();
+      const priority = document.getElementById('compPriority').value;
+      const details = document.getElementById('compDetails').value.trim();
+
+      // Create new ticket object
+      const complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+      const ticketId = 'TKT-' + Math.floor(100 + Math.random() * 900);
+      const dateStr = new Date().toISOString().split('T')[0];
+
+      const newTicket = {
+        id: ticketId,
+        citizenName: sessionUser ? sessionUser.name : 'Guest User',
+        citizenEmail: sessionUser ? sessionUser.email : 'guest@civic.org',
+        title: title,
+        category: category,
+        location: location,
+        priority: priority,
+        details: details,
+        status: 'Pending',
+        date: dateStr,
+        notes: 'Awaiting dispatch review.'
+      };
+
+      complaints.unshift(newTicket);
+      localStorage.setItem('complaints', JSON.stringify(complaints));
+
+      alert('Thank you! Complaint ticket ' + ticketId + ' has been submitted.');
+      window.location.href = 'complaint-status.html';
+    }
+
+    window.addEventListener('DOMContentLoaded', checkSession);
+  </script>
+</body>
+</html>

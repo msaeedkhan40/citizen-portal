@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicConnect - Track Complaints</title>
+  <style>
+    :root {
+      --primary-color: #02529c;
+      --primary-hover: #013a70;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-muted: #666666;
+      --border-color: #dddddd;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 20px;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .status-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 24px;
+      height: fit-content;
+    }
+
+    .card h2 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--bg-color);
+      padding-bottom: 10px;
+    }
+
+    /* Filters */
+    .filter-group {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .filter-group select {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background-color: white;
+    }
+
+    /* Table styles */
+    .complaint-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .complaint-table th, .complaint-table td {
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      text-align: left;
+    }
+
+    .complaint-table th {
+      background-color: #f8f9fa;
+      font-weight: bold;
+    }
+
+    .complaint-table tr {
+      cursor: pointer;
+    }
+
+    .complaint-table tr:hover td {
+      background-color: #f1f5f9;
+    }
+
+    .complaint-table tr.selected td {
+      background-color: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      border-radius: 12px;
+      color: white;
+    }
+
+    .badge.pending { background-color: var(--warning-color); color: #333; }
+    .badge.review { background-color: var(--primary-color); }
+    .badge.progress { background-color: #17a2b8; }
+    .badge.resolved { background-color: var(--success-color); }
+
+    .badge.priority-high { background-color: var(--danger-color); }
+    .badge.priority-medium { background-color: var(--warning-color); color: #333; }
+    .badge.priority-low { background-color: var(--success-color); }
+
+    /* Detail card */
+    .detail-view {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background-color: var(--card-bg);
+      padding: 24px;
+      height: fit-content;
+    }
+
+    .detail-view h3 {
+      color: var(--primary-color);
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--bg-color);
+      padding-bottom: 8px;
+    }
+
+    .detail-row {
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .detail-row strong {
+      color: #555555;
+    }
+
+    .admin-notes {
+      background-color: #f8f9fa;
+      border-left: 4px solid var(--primary-color);
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    @media (max-width: 768px) {
+      .status-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <a href="index.html" style="font-size: 1.3rem;">Citizen Portal</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="submit-complaint.html">Submit Complaint</a></li>
+      <li><a href="complaint-status.html">Track Complaints</a></li>
+      <li><a href="admin-dashboard.html">Admin Portal</a></li>
+    </ul>
+    <div id="nav-auth"></div>
+  </header>
+
+  <!-- Container -->
+  <div class="container">
+    <div class="status-layout">
+      
+      <!-- Left side: List of reports -->
+      <div class="card">
+        <h2>My Submitted Complaints</h2>
+        
+        <div class="filter-group">
+          <select id="statusSelect" onchange="loadComplaintsList()">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Under Review">Under Review</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          
+          <select id="categorySelect" onchange="loadComplaintsList()">
+            <option value="All">All Categories</option>
+            <option value="Road & Pavement">Road & Pavement</option>
+            <option value="Street Lighting">Street Lighting</option>
+            <option value="Sanitation & Waste">Sanitation & Waste</option>
+            <option value="Utilities & Water">Utilities & Water</option>
+            <option value="Public Parks">Public Parks</option>
+            <option value="Noise & Safety">Noise & Safety</option>
+          </select>
+        </div>
+
+        <table class="complaint-table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Category</th>
+              <th>Title</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right side: Ticket details view -->
+      <div class="detail-view" id="detailContainer">
+        <div style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+          <p>Select a ticket row from the list to view its full resolution tracking details, location address, and administrator replies.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentSession = null;
+    let userTickets = [];
+    let activeTicketId = null;
+
+    function initPage() {
+      currentSession = JSON.parse(localStorage.getItem('currentUser'));
+      
+      // Navbar update
+      const authDiv = document.getElementById('nav-auth');
+      if (currentSession) {
+        authDiv.innerHTML = `<span style="color: white;">User: <strong>${currentSession.name}</strong></span>`;
+      } else {
+        authDiv.innerHTML = `<a href="login.html" style="color: white; font-weight: bold;">Login</a>`;
+      }
+
+      // Load complaints DB
+      const allComplaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+
+      // Filter tickets to display:
+      if (currentSession) {
+        // Logged-in: see user's tickets (or all if admin)
+        if (currentSession.role === 'admin') {
+          userTickets = allComplaints;
+        } else {
+          userTickets = allComplaints.filter(c => c.citizenEmail.toLowerCase() === currentSession.email.toLowerCase());
+        }
+      } else {
+        // Guest mode: only show tickets submitted under guest@civic.org
+        userTickets = allComplaints.filter(c => c.citizenEmail.toLowerCase() === 'guest@civic.org');
+      }
+
+      loadComplaintsList();
+    }
+
+    // Load list
+    function loadComplaintsList() {
+      const tbody = document.getElementById('ticketsTableBody');
+      const statusFilter = document.getElementById('statusSelect').value;
+      const catFilter = document.getElementById('categorySelect').value;
+
+      tbody.innerHTML = '';
+
+      const filtered = userTickets.filter(ticket => {
+        const matchesStatus = (statusFilter === 'All') || (ticket.status === statusFilter);
+        const matchesCategory = (catFilter === 'All') || (ticket.category === catFilter);
+        return matchesStatus && matchesCategory;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No reports logged.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(ticket => {
+        const row = document.createElement('tr');
+        if (activeTicketId === ticket.id) {
+          row.className = 'selected';
+        }
+        row.onclick = () => selectTicket(ticket.id);
+
+        let statusClass = 'pending';
+        if (ticket.status === 'Under Review') statusClass = 'review';
+        if (ticket.status === 'In Progress') statusClass = 'progress';
+        if (ticket.status === 'Resolved') statusClass = 'resolved';
+
+        row.innerHTML = `
+          <td><strong>${ticket.id}</strong></td>
+          <td>${ticket.category}</td>
+          <td>${ticket.title}</td>
+          <td><span class="badge ${statusClass}">${ticket.status}</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Select ticket to display detail
+    function selectTicket(id) {
+      activeTicketId = id;
+      loadComplaintsList(); // update row highlight
+
+      const ticket = userTickets.find(t => t.id === id);
+      const detailContainer = document.getElementById('detailContainer');
+
+      if (!ticket) return;
+
+      let statusBadge = 'pending';
+      if (ticket.status === 'Under Review') statusBadge = 'review';
+      if (ticket.status === 'In Progress') statusBadge = 'progress';
+      if (ticket.status === 'Resolved') statusBadge = 'resolved';
+
+      let priorityClass = 'priority-medium';
+      if (ticket.priority === 'High') priorityClass = 'priority-high';
+      if (ticket.priority === 'Low') priorityClass = 'priority-low';
+
+      detailContainer.innerHTML = `
+        <h3>Ticket: ${ticket.id}</h3>
+        
+        <div class="detail-row">
+          <strong>Category:</strong> ${ticket.category}
+        </div>
+        
+        <div class="detail-row">
+          <strong>Title:</strong> ${ticket.title}
+        </div>
+
+        <div class="detail-row">
+          <strong>Status:</strong> <span class="badge ${statusBadge}">${ticket.status}</span>
+        </div>
+
+        <div class="detail-row">
+          <strong>Priority:</strong> <span class="badge ${priorityClass}">${ticket.priority}</span>
+        </div>
+
+        <div class="detail-row">
+          <strong>Location:</strong> ${ticket.location}
+        </div>
+
+        <div class="detail-row">
+          <strong>Date Filed:</strong> ${ticket.date}
+        </div>
+
+        <div class="detail-row" style="margin-top: 15px;">
+          <strong>Description:</strong>
+          <p style="margin-top: 5px; color: var(--text-muted); font-size: 0.95rem;">${ticket.details}</p>
+        </div>
+
+        <div class="admin-notes">
+          <strong style="color: var(--primary-color)">Municipal Response Notes:</strong>
+          <p style="margin-top: 5px; font-size: 0.9rem;">${ticket.notes || 'Awaiting response updates from administration.'}</p>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>

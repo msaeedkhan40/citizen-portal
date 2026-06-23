@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # MongoDB Database Service
+  mongodb:
+    image: mongo:6.0
+    container_name: citizen-portal-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - portal-network
+    restart: always
+
+  # Backend REST API Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: citizen-portal-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/citizenportal
+      - PORT=5000
+      - NODE_ENV=development
+    depends_on:
+      - mongodb
+    networks:
+      - portal-network
+    restart: always
+
+  # Frontend Web Client Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: citizen-portal-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api/citizens
+    depends_on:
+      - backend
+    networks:
+      - portal-network
+    restart: always
+
+volumes:
+  mongo-data:
+    driver: local
+
+networks:
+  portal-network:
+    driver: bridge

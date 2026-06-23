@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicConnect - Login</title>
+  <style>
+    :root {
+      --primary-color: #02529c;
+      --primary-hover: #013a70;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-muted: #666666;
+      --border-color: #dddddd;
+      --danger-color: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 30px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .login-box h2 {
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .error-msg {
+      background-color: #fce8e6;
+      border: 1px solid var(--danger-color);
+      color: var(--danger-color);
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .redirect-link {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .redirect-link a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .presets {
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 15px;
+      text-align: center;
+    }
+
+    .presets p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .btn-preset {
+      background-color: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 3px;
+    }
+
+    .btn-preset:hover {
+      background-color: #cbd5e1;
+    }
+
+    .back-btn {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h2>Secure Login</h2>
+    
+    <div class="error-msg" id="errorBanner"></div>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="emailInput">Email Address</label>
+        <input type="email" class="form-control" id="emailInput" required>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <input type="password" class="form-control" id="passwordInput" required>
+      </div>
+
+      <button type="submit" class="btn-submit">Sign In</button>
+    </form>
+
+    <div class="redirect-link">
+      New user? <a href="register.html">Sign Up here</a>
+    </div>
+
+    <!-- Presets for Testing -->
+    <div class="presets">
+      <p>Click below to fill test accounts:</p>
+      <button class="btn-preset" onclick="fillForm('citizen@civic.org', 'password')">Citizen Demo</button>
+      <button class="btn-preset" onclick="fillForm('admin@civic.org', 'admin')">Admin Demo</button>
+    </div>
+
+    <a href="index.html" class="back-btn">&larr; Back to Home</a>
+  </div>
+
+  <script>
+    function fillForm(email, pass) {
+      document.getElementById('emailInput').value = email;
+      document.getElementById('passwordInput').value = pass;
+      document.getElementById('errorBanner').style.display = 'none';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const errorBanner = document.getElementById('errorBanner');
+
+      // Load Users
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+
+      if (!user) {
+        errorBanner.textContent = 'Invalid email or password. Use the preset helper buttons below.';
+        errorBanner.style.display = 'block';
+        return;
+      }
+
+      if (user.status !== 'Active') {
+        errorBanner.textContent = 'Your account has been suspended by an administrator.';
+        errorBanner.style.display = 'block';
+        return;
+      }
+
+      // Save session
+      localStorage.setItem('currentUser', JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }));
+
+      // Redirect based on role
+      if (user.role === 'admin') {
+        window.location.href = 'admin-dashboard.html';
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>
